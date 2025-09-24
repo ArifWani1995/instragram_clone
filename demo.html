@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Clone Demo</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background-color: #fafafa;
+            color: #262626;
+            line-height: 1.5;
+        }
+
+        /* Header Styles */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: #ffffff;
+            border-bottom: 1px solid #dbdbdb;
+            z-index: 100;
+            height: 60px;
+        }
+
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 975px;
+            margin: 0 auto;
+            padding: 0 20px;
+            height: 100%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #262626;
+            text-decoration: none;
+        }
+
+        .logo i {
+            margin-right: 8px;
+            color: #e4405f;
+        }
+
+        .search-input {
+            width: 268px;
+            padding: 8px 16px 8px 40px;
+            background-color: #efefef;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #262626;
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .nav-icon {
+            color: #262626;
+            font-size: 22px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .nav-icon:hover {
+            color: #8e8e8e;
+        }
+
+        .profile-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 60px;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .feed {
+            width: 614px;
+        }
+
+        /* Stories */
+        .stories-container {
+            background-color: #ffffff;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            padding: 16px 0;
+            margin-bottom: 24px;
+        }
+
+        .stories-scroll {
+            display: flex;
+            gap: 16px;
+            padding: 0 16px;
+            overflow-x: auto;
+        }
+
+        .story-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .story-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            padding: 2px;
+            margin-bottom: 4px;
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .story-avatar img {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            object-fit: cover;
+        }
+
+        .story-username {
+            font-size: 12px;
+            color: #262626;
+            text-align: center;
+            max-width: 64px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Posts */
+        .post-card {
+            background-color: #ffffff;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 12px;
+        }
+
+        .username {
+            font-size: 14px;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .location {
+            font-size: 12px;
+            color: #8e8e8e;
+        }
+
+        .post-image {
+            width: 100%;
+            aspect-ratio: 1;
+        }
+
+        .post-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .post-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 16px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+        }
+
+        .action-btn, .save-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            margin: -8px;
+        }
+
+        .action-btn i, .save-btn i {
+            font-size: 24px;
+            color: #262626;
+        }
+
+        .action-btn.liked i {
+            color: #ed4956;
+        }
+
+        .post-info {
+            padding: 0 16px;
+        }
+
+        .likes-count {
+            font-size: 14px;
+            font-weight: 600;
+            color: #262626;
+            margin-bottom: 8px;
+        }
+
+        .post-caption {
+            font-size: 14px;
+            color: #262626;
+            margin-bottom: 8px;
+        }
+
+        .post-caption .username {
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .post-timestamp {
+            font-size: 10px;
+            color: #8e8e8e;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+            margin-bottom: 12px;
+        }
+
+        .add-comment {
+            border-top: 1px solid #efefef;
+            padding: 16px;
+        }
+
+        .comment-form {
+            display: flex;
+            align-items: center;
+        }
+
+        .comment-input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            color: #262626;
+        }
+
+        .comment-input::placeholder {
+            color: #8e8e8e;
+        }
+
+        .post-comment-btn {
+            background: none;
+            border: none;
+            color: #0095f6;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 10px;
+            }
+            
+            .feed {
+                width: 100%;
+            }
+            
+            .post-card {
+                border-left: none;
+                border-right: none;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Header Component
+        const Header = () => {
+            return (
+                <header className="header">
+                    <div className="header-container">
+                        <div className="header-left">
+                            <div className="logo">
+                                <i className="fab fa-instagram"></i>
+                                <span>Instagram</span>
+                            </div>
+                        </div>
+
+                        <div className="header-center">
+                            <input
+                                type="text"
+                                placeholder="Search"
+                                className="search-input"
+                            />
+                        </div>
+
+                        <div className="header-right">
+                            <div className="nav-icons">
+                                <i className="fas fa-home nav-icon"></i>
+                                <i className="fab fa-facebook-messenger nav-icon"></i>
+                                <i className="far fa-compass nav-icon"></i>
+                                <i className="far fa-heart nav-icon"></i>
+                                <img 
+                                    src="https://ui-avatars.com/api/?name=You&background=random" 
+                                    alt="Profile" 
+                                    className="profile-avatar nav-icon"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </header>
+            );
+        };
+
+        // Stories Component
+        const Stories = () => {
+            const stories = [
+                { id: 1, username: 'Your Story', avatar: 'https://ui-avatars.com/api/?name=You&background=random' },
+                { id: 2, username: 'john_doe', avatar: 'https://ui-avatars.com/api/?name=John+Doe&background=random' },
+                { id: 3, username: 'sarah_travel', avatar: 'https://ui-avatars.com/api/?name=Sarah+Travel&background=random' },
+                { id: 4, username: 'food_lover', avatar: 'https://ui-avatars.com/api/?name=Food+Lover&background=random' },
+                { id: 5, username: 'photographer', avatar: 'https://ui-avatars.com/api/?name=Photographer&background=random' },
+            ];
+
+            return (
+                <div className="stories-container">
+                    <div className="stories-scroll">
+                        {stories.map(story => (
+                            <div key={story.id} className="story-item">
+                                <div className="story-avatar">
+                                    <img src={story.avatar} alt={story.username} />
+                                </div>
+                                <span className="story-username">{story.username}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        // PostCard Component
+        const PostCard = ({ post }) => {
+            const [liked, setLiked] = useState(post.isLiked || false);
+            const [likeCount, setLikeCount] = useState(post.likes || 0);
+            const [comment, setComment] = useState('');
+
+            const handleLike = () => {
+                setLiked(!liked);
+                setLikeCount(liked ? likeCount - 1 : likeCount + 1);
+            };
+
+            const formatTimeAgo = (timestamp) => {
+                const now = new Date();
+                const postTime = new Date(timestamp);
+                const diffInHours = Math.floor((now - postTime) / (1000 * 60 * 60));
+                
+                if (diffInHours < 1) return 'just now';
+                if (diffInHours < 24) return `${diffInHours}h`;
+                const diffInDays = Math.floor(diffInHours / 24);
+                if (diffInDays < 7) return `${diffInDays}d`;
+                return `${Math.floor(diffInDays / 7)}w`;
+            };
+
+            return (
+                <div className="post-card">
+                    <div className="post-header">
+                        <div className="user-info">
+                            <img 
+                                src={post.user.avatar} 
+                                alt={post.user.username} 
+                                className="user-avatar"
+                            />
+                            <div className="user-details">
+                                <span className="username">{post.user.username}</span>
+                                <span className="location">{post.location}</span>
+                            </div>
+                        </div>
+                        <button className="options-btn">
+                            <i className="fas fa-ellipsis-h"></i>
+                        </button>
+                    </div>
+
+                    <div className="post-image">
+                        <img src={post.image} alt="Post" />
+                    </div>
+
+                    <div className="post-actions">
+                        <div className="action-buttons">
+                            <button 
+                                className={`action-btn ${liked ? 'liked' : ''}`}
+                                onClick={handleLike}
+                            >
+                                <i className={`${liked ? 'fas' : 'far'} fa-heart`}></i>
+                            </button>
+                            <button className="action-btn">
+                                <i className="far fa-comment"></i>
+                            </button>
+                            <button className="action-btn">
+                                <i className="far fa-paper-plane"></i>
+                            </button>
+                        </div>
+                        <button className="save-btn">
+                            <i className="far fa-bookmark"></i>
+                        </button>
+                    </div>
+
+                    <div className="post-info">
+                        <div className="likes-count">
+                            <span>{likeCount.toLocaleString()} likes</span>
+                        </div>
+                        
+                        <div className="post-caption">
+                            <span className="username">{post.user.username}</span>
+                            <span className="caption-text">{post.caption}</span>
+                        </div>
+
+                        <div className="post-timestamp">
+                            {formatTimeAgo(post.timestamp)}
+                        </div>
+                    </div>
+
+                    <div className="add-comment">
+                        <div className="comment-form">
+                            <input
+                                type="text"
+                                placeholder="Add a comment..."
+                                value={comment}
+                                onChange={(e) => setComment(e.target.value)}
+                                className="comment-input"
+                            />
+                            {comment.trim() && (
+                                <button className="post-comment-btn">
+                                    Post
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Main App Component
+        const App = () => {
+            const [posts, setPosts] = useState([]);
+
+            useEffect(() => {
+                const mockPosts = [
+                    {
+                        id: 1,
+                        user: {
+                            username: 'john_doe',
+                            avatar: 'https://ui-avatars.com/api/?name=John+Doe&background=random'
+                        },
+                        image: 'https://picsum.photos/600/600?random=1',
+                        caption: 'Beautiful sunset today! 🌅 #sunset #photography #nature',
+                        likes: 245,
+                        location: 'California, USA',
+                        timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
+                        isLiked: false
+                    },
+                    {
+                        id: 2,
+                        user: {
+                            username: 'sarah_travel',
+                            avatar: 'https://ui-avatars.com/api/?name=Sarah+Travel&background=random'
+                        },
+                        image: 'https://picsum.photos/600/600?random=2',
+                        caption: 'Exploring the mountains 🏔️ #hiking #adventure #mountains #nature',
+                        likes: 892,
+                        location: 'Rocky Mountains',
+                        timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000),
+                        isLiked: true
+                    },
+                    {
+                        id: 3,
+                        user: {
+                            username: 'food_enthusiast',
+                            avatar: 'https://ui-avatars.com/api/?name=Food+Enthusiast&background=random'
+                        },
+                        image: 'https://picsum.photos/600/600?random=3',
+                        caption: 'Homemade pasta night! 🍝 Recipe in bio #food #pasta #cooking #homemade',
+                        likes: 156,
+                        location: 'My Kitchen',
+                        timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000),
+                        isLiked: false
+                    }
+                ];
+
+                setPosts(mockPosts);
+            }, []);
+
+            return (
+                <div>
+                    <Header />
+                    <div className="main-content">
+                        <div className="feed">
+                            <Stories />
+                            {posts.map(post => (
+                                <PostCard key={post.id} post={post} />
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Render the app
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
